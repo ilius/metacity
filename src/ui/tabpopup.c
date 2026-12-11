@@ -214,7 +214,7 @@ meta_ui_tab_popup_new (const MetaTabEntry *entries,
   screen = gdk_screen_get_default ();
   visual = gdk_screen_get_rgba_visual (screen);
 
-  if (outline)
+  if (outline && g_getenv ("METACITY_DISABLE_TAB_OUTLINE") == NULL)
     {
       popup->outline_window = gtk_window_new (GTK_WINDOW_POPUP);
 
@@ -442,7 +442,7 @@ display_entry (MetaTabPopup *popup,
   else
     meta_select_workspace_select (META_SELECT_WORKSPACE (te->widget));
 
-  if (popup->outline)
+  if (popup->outline && popup->outline_window != NULL)
     {
       GdkRectangle rect;
       GdkWindow *window;
