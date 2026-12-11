@@ -470,11 +470,15 @@ display_entry (MetaTabPopup *popup,
 
       cairo_region_destroy (region);
 
+      /* Must be before we handle an expose for the outline window */
+      popup->current_selected_entry = te;
+
       gdk_window_show_unraised (window);
     }
-
-  /* Must be before we handle an expose for the outline window */
-  popup->current_selected_entry = te;
+  else
+    {
+      popup->current_selected_entry = te;
+    }
 }
 
 void
