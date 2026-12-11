@@ -1159,10 +1159,7 @@ meta_screen_ensure_tab_popup (MetaScreen      *screen,
       entries[i].hidden = !meta_window_showing_on_its_workspace (window);
       entries[i].demands_attention = window->wm_state_demands_attention;
 
-      if (show_type == META_TAB_SHOW_INSTANTLY ||
-          !entries[i].hidden                   ||
-          !meta_window_get_icon_geometry (window, &r))
-        meta_window_get_outer_rect (window, &r);
+      meta_window_get_outer_rect (window, &r);
 
       entries[i].rect = r;
 
