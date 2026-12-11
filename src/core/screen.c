@@ -1100,6 +1100,7 @@ meta_screen_ensure_tab_popup (MetaScreen      *screen,
   entries = g_new (MetaTabEntry, len + 1);
   entries[len].key = NULL;
   entries[len].title = NULL;
+  entries[len].app_name = NULL;
   entries[len].icon = NULL;
 
   i = 0;
@@ -1115,6 +1116,7 @@ meta_screen_ensure_tab_popup (MetaScreen      *screen,
       
       entries[i].key = (MetaTabEntryKey) window->xwindow;
       entries[i].title = window->title;
+      entries[i].app_name = window->res_class ? window->res_class : window->res_name;
 
       win_pixbuf = NULL;
       if (meta_prefs_get_alt_tab_thumbnails ())
@@ -1162,6 +1164,7 @@ meta_screen_ensure_tab_popup (MetaScreen      *screen,
       meta_window_get_outer_rect (window, &r);
 
       entries[i].rect = r;
+      entries[i].window_rect = r;
 
       /* Find inside of highlight rectangle to be used when window is
        * outlined for tabbing.  This should be the size of the
@@ -1225,6 +1228,7 @@ meta_screen_ensure_workspace_popup (MetaScreen *screen)
   entries = g_new (MetaTabEntry, len + 1);
   entries[len].key = NULL;
   entries[len].title = NULL;
+  entries[len].app_name = NULL;
   entries[len].icon = NULL;
 
   i = 0;
@@ -1251,6 +1255,7 @@ meta_screen_ensure_workspace_popup (MetaScreen *screen)
           entries[i].icon = NULL;
           entries[i].blank = TRUE;
         }
+      entries[i].app_name = NULL;
       entries[i].hidden = FALSE;
       entries[i].demands_attention = FALSE;
 

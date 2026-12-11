@@ -38,8 +38,10 @@ struct _MetaTabEntry
 {
   MetaTabEntryKey  key;
   const char      *title;
+  const char      *app_name;
   GdkPixbuf       *icon;
   MetaRectangle    rect;
+  MetaRectangle    window_rect;
   MetaRectangle    inner_rect;
   guint            blank : 1;
   guint            hidden : 1;

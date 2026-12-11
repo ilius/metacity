@@ -37,17 +37,19 @@ typedef struct _MetaSelectImagePrivate MetaSelectImagePrivate;
 
 struct _MetaSelectImage
 {
-  GtkImage                parent;
+  GtkBox                  parent;
   MetaSelectImagePrivate *priv;
 };
 
 struct _MetaSelectImageClass
 {
-  GtkImageClass parent_class;
+  GtkBoxClass parent_class;
 };
 
 GType      meta_select_image_get_type (void) G_GNUC_CONST;
 GtkWidget *meta_select_image_new      (GdkPixbuf       *pixbuf);
+void       meta_select_image_set_label (MetaSelectImage *image,
+                                        const char      *label);
 void       meta_select_image_select   (MetaSelectImage *image);
 void       meta_select_image_unselect (MetaSelectImage *image);
 
