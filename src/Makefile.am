@@ -9,6 +9,11 @@ noinst_PROGRAMS = \
 	testboxes \
 	$(NULL)
 
+# Built on demand by `make portable'. It is a copy of metacity built with
+# libmetacity linked statically, so the resulting executable has no
+# dependency on the build tree.
+EXTRA_PROGRAMS = metacity-portable
+
 AM_CPPFLAGS = \
 	-DMETACITY_LIBEXECDIR=\""$(libexecdir)"\" \
 	-DMETACITY_LOCALEDIR=\""$(localedir)"\" \
@@ -155,6 +160,19 @@ metacity_LDADD = \
 metacity_LDFLAGS = \
 	$(WARN_LDFLAGS) \
 	$(AM_LDFLAGS) \
+	$(NULL)
+
+metacity_portable_SOURCES = $(metacity_SOURCES)
+metacity_portable_CPPFLAGS = $(AM_CPPFLAGS)
+metacity_portable_CFLAGS = $(metacity_CFLAGS)
+metacity_portable_LDADD = \
+	$(top_builddir)/libmetacity/libmetacity-portable.la \
+	$(METACITY_LIBS) \
+	$(NULL)
+metacity_portable_LDFLAGS = \
+	$(metacity_LDFLAGS) \
+	-static-libtool-libs \
+	-Wl,-rpath,'$$ORIGIN' \
 	$(NULL)
 
 testasyncgetprop_SOURCES = \

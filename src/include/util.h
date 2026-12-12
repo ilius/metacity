@@ -58,6 +58,10 @@ typedef enum
 void meta_init_debug (void);
 void meta_toggle_debug (void);
 
+void  meta_init_portable   (void);
+gchar *meta_get_libexec_path (const gchar *name);
+const gchar *meta_get_locale_dir (void);
+
 gboolean meta_check_debug_flags (MetaDebugFlags flags);
 
 gboolean meta_is_debugging (void);

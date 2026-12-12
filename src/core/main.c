@@ -440,6 +440,9 @@ main (int argc, char **argv)
   sigset_t empty_mask;
   MetaArguments meta_args;
 
+  /* Must run before GSettings or GTK cache any data directory lookups. */
+  meta_init_portable ();
+
   if (setlocale (LC_ALL, "") == NULL)
     g_warning ("Locale not understood by C library, internationalization "
                "will not work");
@@ -473,7 +476,7 @@ main (int argc, char **argv)
 
   meta_print_self_identity ();
 
-  bindtextdomain (GETTEXT_PACKAGE, METACITY_LOCALEDIR);
+  bindtextdomain (GETTEXT_PACKAGE, meta_get_locale_dir ());
   bind_textdomain_codeset (GETTEXT_PACKAGE, "UTF-8");
   textdomain (GETTEXT_PACKAGE);
 

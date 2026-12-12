@@ -1790,10 +1790,12 @@ show_session_dialog (const char *display,
   int i=0;
   GPid child_pid;
   const char **argvl;
+  char *dialog_path;
 
   argvl = g_malloc (sizeof (char *) * (6 + g_slist_length (entries)));
+  dialog_path = meta_get_libexec_path ("metacity-dialog");
 
-  argvl[i++] = METACITY_LIBEXECDIR "/metacity-dialog";
+  argvl[i++] = dialog_path;
   argvl[i++] = "--type";
   argvl[i++] = "session";
   argvl[i++] = "--display";
@@ -1817,6 +1819,7 @@ show_session_dialog (const char *display,
                  &child_pid,
                  &error);
 
+  g_free (dialog_path);
   g_free (argvl);
 
   if (error)

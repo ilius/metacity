@@ -120,6 +120,152 @@ meta_init_debug (void)
     ensure_logfile ();
 }
 
+/*
+ * Returns the directory containing the running executable, or NULL if it
+ * cannot be determined. The result is cached and owned by this function.
+ * This is used so that a portable build can locate files bundled next to
+ * the executable instead of relying on the compiled-in installation paths.
+ */
+static const gchar *
+get_executable_dir (void)
+{
+  static gchar *dir = NULL;
+  static gboolean initialized = FALSE;
+
+  if (!initialized)
+    {
+      gchar *exe;
+
+      initialized = TRUE;
+
+      exe = g_file_read_link ("/proc/self/exe", NULL);
+      if (exe != NULL)
+        {
+          dir = g_path_get_dirname (exe);
+          g_free (exe);
+        }
+    }
+
+  return dir;
+}
+
+static gchar *
+prepend_search_path (const gchar *env,
+                     const gchar *entry)
+{
+  const gchar *old;
+
+  old = g_getenv (env);
+
+  if (old != NULL && *old != '\0')
+    return g_strdup_printf ("%s%c%s", entry, G_SEARCHPATH_SEPARATOR, old);
+
+  return g_strdup (entry);
+}
+
+/*
+ * Makes a portable build find its bundled GSettings schemas and data files
+ * relative to the executable. This is a no-op for a normal installation,
+ * where no "share" directory sits next to the binary.
+ */
+void
+meta_init_portable (void)
+{
+  const gchar *dir;
+  gchar *path;
+  gchar *compiled;
+  gchar *value;
+
+  dir = get_executable_dir ();
+
+  if (dir == NULL)
+    return;
+
+  path = g_build_filename (dir, "share", "glib-2.0", "schemas", NULL);
+  compiled = g_build_filename (path, "gschemas.compiled", NULL);
+
+  if (g_file_test (compiled, G_FILE_TEST_IS_REGULAR))
+    {
+      value = prepend_search_path ("GSETTINGS_SCHEMA_DIR", path);
+      g_setenv ("GSETTINGS_SCHEMA_DIR", value, TRUE);
+      g_free (value);
+    }
+
+  g_free (compiled);
+  g_free (path);
+
+  path = g_build_filename (dir, "share", NULL);
+
+  if (g_file_test (path, G_FILE_TEST_IS_DIR))
+    {
+      value = prepend_search_path ("XDG_DATA_DIRS", path);
+      g_setenv ("XDG_DATA_DIRS", value, TRUE);
+      g_free (value);
+    }
+
+  g_free (path);
+}
+
+/*
+ * Returns the path to a helper executable (such as metacity-dialog). If a
+ * copy is bundled next to the running executable, it is preferred over the
+ * compiled-in libexec directory. The returned string must be freed.
+ */
+gchar *
+meta_get_libexec_path (const gchar *name)
+{
+  const gchar *dir;
+
+  dir = get_executable_dir ();
+
+  if (dir != NULL)
+    {
+      gchar *candidate;
+
+      candidate = g_build_filename (dir, name, NULL);
+
+      if (g_file_test (candidate, G_FILE_TEST_IS_EXECUTABLE))
+        return candidate;
+
+      g_free (candidate);
+    }
+
+  return g_build_filename (METACITY_LIBEXECDIR, name, NULL);
+}
+
+/*
+ * Returns the locale directory to use for translations, preferring a
+ * bundled copy next to the executable. The result is owned by this function.
+ */
+const gchar *
+meta_get_locale_dir (void)
+{
+  static gchar *locale_dir = NULL;
+  static gboolean initialized = FALSE;
+
+  if (!initialized)
+    {
+      const gchar *dir;
+
+      initialized = TRUE;
+      dir = get_executable_dir ();
+
+      if (dir != NULL)
+        {
+          gchar *candidate;
+
+          candidate = g_build_filename (dir, "share", "locale", NULL);
+
+          if (g_file_test (candidate, G_FILE_TEST_IS_DIR))
+            locale_dir = candidate;
+          else
+            g_free (candidate);
+        }
+    }
+
+  return locale_dir != NULL ? locale_dir : METACITY_LOCALEDIR;
+}
+
 void
 meta_toggle_debug (void)
 {

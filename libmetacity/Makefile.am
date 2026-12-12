@@ -69,6 +69,22 @@ libmetacity_la_LIBADD = \
 	$(LIBM) \
 	$(NULL)
 
+# Static version of the library used by the self-contained "portable" build.
+EXTRA_LTLIBRARIES = libmetacity-portable.la
+
+libmetacity_portable_la_SOURCES = $(libmetacity_la_SOURCES)
+libmetacity_portable_la_CPPFLAGS = $(libmetacity_la_CPPFLAGS)
+libmetacity_portable_la_CFLAGS = $(libmetacity_la_CFLAGS)
+libmetacity_portable_la_LDFLAGS = \
+	-static \
+	$(WARN_LDFLAGS) \
+	$(AM_LDFLAGS) \
+	$(NULL)
+
+libmetacity_portable_la_LIBADD = \
+	$(libmetacity_la_LIBADD) \
+	$(NULL)
+
 libmetacity_includedir = $(includedir)/metacity/libmetacity
 libmetacity_include_HEADERS = \
 	meta-button.h \

@@ -77,11 +77,13 @@ show_delete_dialog (const char *window_title,
   GPid child_pid;
   const char **argvl;
   char *transient_for_s;
+  char *dialog_path;
 
   argvl = g_malloc (sizeof (char *) * 12);
   transient_for_s = g_strdup_printf ("%d", transient_for);
+  dialog_path = meta_get_libexec_path ("metacity-dialog");
 
-  argvl[i++] = METACITY_LIBEXECDIR "/metacity-dialog";
+  argvl[i++] = dialog_path;
   argvl[i++] = "--type";
   argvl[i++] = "delete";
   argvl[i++] = "--display";
@@ -104,6 +106,7 @@ show_delete_dialog (const char *window_title,
                  &child_pid,
                  &error);
 
+  g_free (dialog_path);
   g_free (transient_for_s);
   g_free (argvl);
 
